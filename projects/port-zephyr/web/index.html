@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>长风港 ｜ Port Zephyr</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>长风港 2.0 ｜ Port Zephyr</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#68aeca;overflow:hidden;color:white;font:16px "Segoe UI","Microsoft YaHei",sans-serif;user-select:none}
@@ -53,10 +53,10 @@ header{top:18px}.brand{gap:7px}.brand b{font-size:20px}.brand small{font-size:9p
 }
 @media(max-height:550px){header{top:10px}.brand svg{width:35px}.brand b{font-size:19px}#compass{top:10px;width:160px;height:35px}.instruments{bottom:68px;gap:5px}.meter,#mapWrap span{display:none}#mapWrap{bottom:69px}#map{width:80px;height:80px}.touch,.pilot{bottom:12px}.actions button{font-size:13px;padding:0 10px}.touch button{width:38px;min-width:38px;height:38px}.stat strong{font-size:21px}.stat label{font-size:12px}#message{top:21%}}
 @media(max-width:365px){.brand svg{display:none}#full{display:none}}
-</style></head><body>
+</style><link rel="stylesheet" href="atlas.css?v=2.0"></head><body>
 <canvas id="world" aria-label="长风港 3D 飞行场景"></canvas>
 <div id="ui"><div class="veil"></div>
-<header><div class="brand"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23"/><path d="M3 25h9l6 5h18l6-5h9M16 34h22M21 38h12M27 7l-8 18 8-4 8 4z" fill="currentColor"/><path d="M27 2v5m0 40v5M8 14l4 3m34-3-4 3"/></svg><div><b>长风港</b><small>PORT ZEPHYR</small></div></div>
+<header><div class="brand"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23"/><path d="M3 25h9l6 5h18l6-5h9M16 34h22M21 38h12M27 7l-8 18 8-4 8 4z" fill="currentColor"/><path d="M27 2v5m0 40v5M8 14l4 3m34-3-4 3"/></svg><div><b>长风港</b><small>PORT ZEPHYR　2.0</small></div></div>
 <nav>
 <button id="weather" title="切换日照 · T" aria-label="切换日照"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
 <button id="sound" title="开启环境音" aria-label="环境音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="wave" d="M17 10l5 5m0-5-5 5"/></svg></button>
@@ -65,25 +65,33 @@ header{top:18px}.brand{gap:7px}.brand b{font-size:20px}.brand small{font-size:9p
 <button id="help" title="飞行指南" aria-label="飞行指南">?</button>
 </nav></header>
 <canvas id="compass" width="760" height="128"></canvas>
+
+<button id="quest" title="打开航行日志 · M"><span class="tag" id="questTop"></span><strong id="questTitle"></strong><span id="course"></span></button>
+<button id="locker" title="飞艇机库 · G"><svg viewBox="0 0 28 22"><ellipse cx="14" cy="9" rx="12" ry="6"/><path d="M8 4q-4 5 0 10m12-10q4 5 0 10M9 15l2 4h6l2-4M2 9h24"/></svg>机库 <b id="funds"></b></button>
+<div id="notice2" role="status"></div><div id="mark" hidden></div>
 <div class="instruments">
-<div class="status">穿环 <span id="score">0 / 6</span><div id="dots"></div></div>
+<div class="status">手动穿环 <span id="score">0 / 6</span><div id="dots"></div></div>
 <div class="numbers"><div class="stat"><label>航速</label><strong id="speed">0</strong><span>km/h</span><div class="meter" id="velocity"></div></div><div class="stat"><label>海拔</label><strong id="alt">819</strong><span>m</span><div class="meter" id="altimeter"></div></div></div>
 </div>
-<div id="mapWrap"><canvas id="map" width="320" height="320"></canvas><span id="location">西风水道</span></div>
+<div id="mapWrap" role="button" tabindex="0" title="群岛图鉴 · B" aria-label="打开群岛地图"><canvas id="map" width="320" height="320"></canvas><span id="location">西风水道</span></div>
 <div class="pilot"><div class="actions">
 <button id="auto"><svg viewBox="0 0 24 24"><path d="M12 2 3 21l9-5 9 5z" fill="currentColor"/></svg><span>开启巡航</span></button>
 <button id="cam"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>俯瞰全港</span></button></div>
-<div class="keys"><kbd>W S</kbd> 加减速　<kbd>A D</kbd> 转向　<kbd>Q E</kbd> 升降　拖动环视</div></div>
+<div class="keys"><kbd>W S</kbd> 加减速　<kbd>A D</kbd> 转向　<kbd>Q E</kbd> 升降　<kbd>X</kbd> 悬停</div></div>
 <div class="touch left"><button data-key="a" aria-label="左转">↶</button><button data-key="w" aria-label="加速">＋</button><button data-key="d" aria-label="右转">↷</button></div>
 <div class="touch right"><button data-key="s" aria-label="减速">−</button><button data-key="q" aria-label="上升">↑</button><button data-key="e" aria-label="下降">↓</button></div>
 <div id="message" role="status"></div></div>
-<dialog id="guide"><h2>飞行指南</h2><p>试着飞过六道金色圆环。雷达上，金色圆圈标记尚未穿过的航门，绿色代表已通过。</p>
+<dialog id="book" aria-label="航行日志">
+<div class="bar"><h2>航行日志</h2><span id="balance"></span><button id="leave" aria-label="关闭">×</button></div>
+<div id="tabs" class="tabs"><button data-page="0">任务</button><button data-page="1">地图图鉴</button><button data-page="2">飞艇机库</button><button data-page="3">存档</button></div>
+<div id="bookBody"></div><input type="file" id="fileInput" accept=".json,application/json" hidden></dialog>
+<dialog id="guide"><h2>飞行指南</h2><p>手动驾驶才计入任务。点左上角航行日志查看当前委托，点雷达标记目的地，获得航币后可去机库兑换新飞艇。雷达上，金色圆圈标记尚未穿过的航门，绿色代表已通过。</p>
 <section><span>加速 / 减速至悬停</span><span>W / S</span></section>
 <section><span>向左 / 向右</span><span>A / D</span></section>
 <section><span>升高 / 降低</span><span>Q / E</span></section>
 <section><span>环视 / 拉近拉远</span><span>拖动 / 滚轮</span></section>
 <section><span>切换视角 / 巡航</span><span>C / F</span></section>
-<section><span>日照 / 拍照</span><span>T / P</span></section>
-<p>开启巡航会回到固定航线，随时可手动接管。按 C 循环切换跟随、俯瞰和艇首视角，双击画面恢复跟随。</p><button id="home">返回起点并重置穿环</button><button id="resume">继续飞行</button></dialog>
+<section><span>悬停 / 任务 / 地图 / 机库</span><span>X / M / B / G</span></section><section><span>日照 / 拍照</span><span>T / P</span></section>
+<p>开启巡航会回到固定航线，随时可手动接管。按 C 循环切换跟随、俯瞰和艇首视角，双击画面恢复跟随。</p><button id="home">返回起点，保留进度</button><button id="resume">继续飞行</button></dialog>
 <div id="fail" hidden>浏览器未能启动 WebGL。请开启浏览器的图形加速，或用新版 Chrome、Edge 打开此页面。</div>
-<script src="engine.js"></script><script src="port.js"></script><script src="light.js"></script><script src="flight.js"></script></body></html>
+<script src="engine.js?v=2.0"></script><script src="port.js?v=2.0"></script><script src="light.js?v=2.0"></script><script src="voyage.js?v=2.0"></script><script src="logbook.js?v=2.0"></script><script src="flight.js?v=2.0"></script></body></html>

@@ -158,12 +158,16 @@ quad([0,6.9,.13],[1.81,6.9,-.24],[1.82,7.38,-.24],[0,7.38,.13],red);
 for(let i=1;i<6;i++)rod([0,2+i,0],[1.28+i*.09,2+i,-.32],.05,wood,4)
 });ball(0,0,0,.7,.7,.7,red)});
 const prop=build(()=>{ball(0,0,0,.18,.18,.23,brass);for(let i=0;i<3;i++)local(pose(O,0,i*T/3),()=>ball(0,.55,0,.135,.58,.06,wood,7,5))});
-function ship(){
-const len=5.25,r=2.12;
+function ship(type=0){
+const len=[5.25,5.05,5.97,5.36,5.74][type],r=[2.12,1.93,1.74,2.48,2.18][type];
+const red=[0xdc4126,0x097f81,0x972346,0x2858ae,0x302758][type],hull=[0xffe3ab,0xc6f6e6,0xffb84c,0xaddefe,0xedbb5a][type];
 let fn=(i,j,offset=0)=>{let t=pi*j/26,u=T*i/24,b=r*pow(max(0,S(t)),.85)*(1-.1*C(t))+offset;return [b*C(u),b*S(u),len*C(t)]};
 for(let i=0;i<24;i++){
 for(let j=0;j<26;j++){
-let col=j<3||j>22?red:j===3||j===21?brass:j===6||j===7||j===18||j===19?red:j===8||j===17?0xee9024:((i===23||i===11||i===0||i===12)&&j>6&&j<20)?0xe95223:0xffe3ab;
+let col=j<3||j>22?red:j===3||j===21?brass:j===6||j===7||j===18||j===19?red:j===8||j===17?0xee9024:((i===23||i===11||i===0||i===12)&&j>6&&j<20)?(type?red:0xe95223):hull;
+if(type===2&&(i%6===0||i%6===1)&&j>3&&j<21)col=red;
+if(type===4&&j>4&&j<21)col=(i%6===0||j===10||j===16)?brass:red;
+if(type===3&&j>9&&j<17&&i%4===0)col=red;
 let k=mul(rgb(col),i%2===0?1:.966);
 quad(fn(i,j),fn(i,j+1),fn(i+1,j+1),fn(i+1,j),k);
 if(i%3===0)rod(fn(i,j,.014),fn(i,j+1,.014),.017,wood,4)
@@ -183,7 +187,22 @@ for(let i=-1;i<=1;i++)box(side*.765,-3,i,.035,.36,.63,glow);
 rod([0,-3,.65],[side*1.69,-2.8,.68],.112,iron);
 rod([side*1.69,-2.8,.38],[side*1.69,-2.8,1.28],.32,red,10,.29);
 ball(side*1.69,-2.8,.36,.31,.31,.23,brass)}
-rod([0,0,4.94],[0,0,5.52],.34,brass,10,.24);ball(0,0,5.53,.18,.18,.16,glow)
+rod([0,0,len-.25],[0,0,len+.27],.34,brass,10,.24);ball(0,0,len+.28,.18,.18,.16,glow);
+if(type===1||type===2)for(let sign of [-1,1]){
+  let w=type===1?3.5:4.35;
+  tri([sign*1.25,-.15,-1.8],[sign*w,.2,3.6],[sign*1.1,-.55,2.7],red,[0,1,0]);
+  rod([sign*1.25,-.15,-1.8],[sign*w,.2,3.6],.066,brass)
+}
+if(type===3)for(let sign of [-1,1]){
+  ball(2.2*sign,-1.1,.5,.72,.72,3.8,red,14,11);
+  rod([2.2*sign,-1.1,3.8],[2.2*sign,-1.1,4.4],.29,brass,8,.08)
+}
+if(type===4)for(let j=0;j<3;j++){
+  let u=2.48+j*.13,z=-.8+j*1.05;
+  for(let i=0;i<24;i++)rod([u*C(i*T/24),u*S(i*T/24),z],[u*C((i+1)*T/24),u*S((i+1)*T/24),z],.055,j===1?glow:brass,5)
+}
 }
 const vessel=build(ship),world=build(makePort),shadow=bake(world);
 
+
+const fleetMeshes=[vessel,...[1,2,3,4].map(i=>build(()=>ship(i)))];
