@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>长风港 ｜ Port Zephyr</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#68aeca;overflow:hidden;color:white;font:16px "Segoe UI","Microsoft YaHei",sans-serif;user-select:none}
+button{font:inherit;cursor:pointer;color:inherit;background:#11344147;border:1px solid #ffffff59;display:inline-flex;justify-content:center;align-items:center;gap:9px;min-width:44px;height:44px;border-radius:40px;padding:0 12px;backdrop-filter:blur(12px);transition:background .2s,transform .2s}
+button:hover,button.active{background:#113441a6}button:active{transform:scale(.94)}button:focus-visible{outline:3px solid white}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+#world,.veil,#ui{position:fixed;inset:0;width:100%;height:100%}
+#world{cursor:grab;touch-action:none}#world:active{cursor:grabbing}
+#ui{pointer-events:none;text-shadow:0 2px 6px #05202e61;--pad:clamp(20px,3.2vw,62px)}
+#ui button,#ui dialog,#ui .touch{pointer-events:auto}
+.veil{background:linear-gradient(#04355050,transparent 19%,transparent 66%,#041c2d16 72%,#081e30a6);box-shadow:inset 0 0 12vw #17395021}
+header,.brand,nav,.instruments,.numbers,.actions,.meter,.status,.touch{display:flex;align-items:center}
+header{position:absolute;left:var(--pad);right:var(--pad);top:clamp(22px,4.3vh,55px);justify-content:space-between}
+.brand{gap:14px}.brand svg{width:53px;height:53px;stroke-width:1.4}.brand b{letter-spacing:.19em;font-size:26px;font-family:SimSun,serif}
+small{display:block;letter-spacing:.25em;font:11px/1.6 "Segoe UI",sans-serif;letter-spacing:.23em;font-weight:600}
+nav{gap:10px}nav button{padding:0}
+#compass{position:absolute;left:50%;transform:translateX(-50%);top:4vh;width:min(28vw,385px);height:64px;mask-image:linear-gradient(to right,transparent,black 22%,black 78%,transparent)}
+.instruments{position:absolute;bottom:5.2vh;left:var(--pad);gap:20px;align-items:flex-start;flex-direction:column}
+.numbers{gap:25px}.stat{width:97px}.stat strong{font:400 38px/1.2 "Segoe UI",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stat span{font:13px monospace;color:#f3f9fc;margin-left:6px}.stat label{font-size:13px;display:block;font-weight:500;letter-spacing:.1em;color:#fff}.meter{gap:3px;margin-top:7px}
+.meter i{width:3px;height:7px;background:#ffffff45}.meter i.lit{background:#fff}.meter i.lit:nth-child(n+13){background:#ffca6c}
+.status{gap:10px;font-size:14px;letter-spacing:.04em}
+#dots{display:flex;gap:4px}#dots i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #fff9}#dots i.hit{background:#ffcd6d;box-shadow:none}
+#mapWrap{position:absolute;right:var(--pad);bottom:4.6vh;display:grid;justify-items:center;gap:9px}
+#map{border-radius:50%;background:#0e384c59;backdrop-filter:blur(10px);width:146px;height:146px;border:1px solid #ffffff75}
+#mapWrap span{font-size:13px;letter-spacing:.09em}
+.pilot{position:absolute;bottom:4.7vh;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.actions{justify-content:center;gap:10px}
+.actions button{font-size:15px;padding:0 20px;height:48px}
+#auto{background:#ffde94;color:#263947;border:0;font-weight:600;box-shadow:0 5px 26px #36464735}
+#auto:hover{background:#ffedbf}#cam{background:#0d314985}
+.keys{font-size:13px;color:#fff;margin-top:17px;word-spacing:3px}kbd{font:inherit;border:1px solid #fff8;border-radius:4px;padding:1px 5px;background:#20495e44}
+#message{position:absolute;left:50%;top:17%;transform:translateX(-50%);background:#0b3044a6;padding:10px 19px;border-radius:40px;opacity:0;transition:.28s;white-space:nowrap;backdrop-filter:blur(12px);font-size:15px}
+[hidden]{display:none!important}dialog{max-height:88svh;overflow:auto;border:1px solid #ffffff42;border-radius:24px;color:#fff;background:#0d2e40e8;backdrop-filter:blur(20px);max-width:min(390px,94vw);padding:26px;text-align:left}
+dialog::backdrop{background:#0b2a4150}h2{font-size:22px;margin:0 0 18px}p{font-size:15px;line-height:1.7;color:#ddedf1}
+dialog section{display:flex;justify-content:space-between;border-block-start:1px solid #fff2;padding:11px 0;gap:28px;font-size:14px}dialog button{width:100%;margin-top:8px}
+.touch{display:none}#fail{position:fixed;inset:30% 10%;text-align:center}
+@media(pointer:coarse),(max-width:850px){
+.keys{display:none}.touch{display:flex;position:absolute;bottom:23px;gap:9px;touch-action:none}.touch.left{left:var(--pad)}.touch.right{right:var(--pad)}
+.touch button{touch-action:none;width:46px;height:46px;font-size:20px;padding:0;background:#17394c77}
+.instruments{bottom:92px;gap:10px}.numbers{gap:10px}.stat{width:80px}.stat strong{font-size:26px}.meter{gap:2px}
+#mapWrap{bottom:92px}#map{width:102px;height:102px}#mapWrap span{font-size:12px}
+.pilot{bottom:23px}.actions button{padding:0 14px;height:45px}
+}
+@media(max-width:720px){
+header{top:18px}.brand{gap:7px}.brand b{font-size:20px}.brand small{font-size:9px;letter-spacing:.1em}.brand svg{width:36px;height:36px}nav{gap:5px}nav button{height:36px;min-width:36px}nav svg{width:17px;height:17px}
+#compass{top:74px;width:230px;height:44px}#message{top:21%;font-size:13px}
+.instruments{bottom:147px;gap:8px}.stat{width:75px}.stat strong{font-size:23px}.stat label{font-size:12px}.stat span{font-size:10px}.meter i{width:2px;height:5px}
+#mapWrap{bottom:143px}#map{width:95px;height:95px}.status{font-size:12px}
+.pilot{bottom:83px}.actions button{font-size:14px;height:41px;padding:0 16px}.touch{bottom:18px;gap:6px}.touch button{width:43px;min-width:42px;height:43px}
+}
+@media(max-height:550px){header{top:10px}.brand svg{width:35px}.brand b{font-size:19px}#compass{top:10px;width:160px;height:35px}.instruments{bottom:68px;gap:5px}.meter,#mapWrap span{display:none}#mapWrap{bottom:69px}#map{width:80px;height:80px}.touch,.pilot{bottom:12px}.actions button{font-size:13px;padding:0 10px}.touch button{width:38px;min-width:38px;height:38px}.stat strong{font-size:21px}.stat label{font-size:12px}#message{top:21%}}
+@media(max-width:365px){.brand svg{display:none}#full{display:none}}
+</style></head><body>
+<canvas id="world" aria-label="长风港 3D 飞行场景"></canvas>
+<div id="ui"><div class="veil"></div>
+<header><div class="brand"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23"/><path d="M3 25h9l6 5h18l6-5h9M16 34h22M21 38h12M27 7l-8 18 8-4 8 4z" fill="currentColor"/><path d="M27 2v5m0 40v5M8 14l4 3m34-3-4 3"/></svg><div><b>长风港</b><small>PORT ZEPHYR</small></div></div>
+<nav>
+<button id="weather" title="切换日照 · T" aria-label="切换日照"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<button id="sound" title="开启环境音" aria-label="环境音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="wave" d="M17 10l5 5m0-5-5 5"/></svg></button>
+<button id="photo" title="拍摄无界面照片 · P" aria-label="拍照"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+<button id="help" title="飞行指南" aria-label="飞行指南">?</button>
+</nav></header>
+<canvas id="compass" width="760" height="128"></canvas>
+<div class="instruments">
+<div class="status">穿环 <span id="score">0 / 6</span><div id="dots"></div></div>
+<div class="numbers"><div class="stat"><label>航速</label><strong id="speed">0</strong><span>km/h</span><div class="meter" id="velocity"></div></div><div class="stat"><label>海拔</label><strong id="alt">819</strong><span>m</span><div class="meter" id="altimeter"></div></div></div>
+</div>
+<div id="mapWrap"><canvas id="map" width="320" height="320"></canvas><span id="location">西风水道</span></div>
+<div class="pilot"><div class="actions">
+<button id="auto"><svg viewBox="0 0 24 24"><path d="M12 2 3 21l9-5 9 5z" fill="currentColor"/></svg><span>开启巡航</span></button>
+<button id="cam"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>俯瞰全港</span></button></div>
+<div class="keys"><kbd>W S</kbd> 加减速　<kbd>A D</kbd> 转向　<kbd>Q E</kbd> 升降　拖动环视</div></div>
+<div class="touch left"><button data-key="a" aria-label="左转">↶</button><button data-key="w" aria-label="加速">＋</button><button data-key="d" aria-label="右转">↷</button></div>
+<div class="touch right"><button data-key="s" aria-label="减速">−</button><button data-key="q" aria-label="上升">↑</button><button data-key="e" aria-label="下降">↓</button></div>
+<div id="message" role="status"></div></div>
+<dialog id="guide"><h2>飞行指南</h2><p>试着飞过六道金色圆环。雷达上，金色圆圈标记尚未穿过的航门，绿色代表已通过。</p>
+<section><span>加速 / 减速至悬停</span><span>W / S</span></section>
+<section><span>向左 / 向右</span><span>A / D</span></section>
+<section><span>升高 / 降低</span><span>Q / E</span></section>
+<section><span>环视 / 拉近拉远</span><span>拖动 / 滚轮</span></section>
+<section><span>切换视角 / 巡航</span><span>C / F</span></section>
+<section><span>日照 / 拍照</span><span>T / P</span></section>
+<p>开启巡航会回到固定航线，随时可手动接管。按 C 循环切换跟随、俯瞰和艇首视角，双击画面恢复跟随。</p><button id="home">返回起点并重置穿环</button><button id="resume">继续飞行</button></dialog>
+<div id="fail" hidden>浏览器未能启动 WebGL。请开启浏览器的图形加速，或用新版 Chrome、Edge 打开此页面。</div>
+<script src="engine.js"></script><script src="port.js"></script><script src="light.js"></script><script src="flight.js"></script></body></html>
